@@ -18,6 +18,14 @@
 #include <rtl8812a_hal.h>
 
 
+/* kCFI: exact void(*)(unsigned long) signature so the kernel's CFI-checked
+ * indirect call from tasklet_action_common() does not trap (no cast). */
+extern void rtl8812au_xmit_tasklet(void *priv);
+static void rtl8812au_xmit_tasklet_cfi(unsigned long priv)
+{
+	rtl8812au_xmit_tasklet((void *)priv);
+}
+
 s32	rtl8812au_init_xmit_priv(_adapter *padapter)
 {
 	struct xmit_priv	*pxmitpriv = &padapter->xmitpriv;
@@ -25,7 +33,7 @@ s32	rtl8812au_init_xmit_priv(_adapter *padapter)
 
 #ifdef PLATFORM_LINUX
 	tasklet_init(&pxmitpriv->xmit_tasklet,
-		     (void(*)(unsigned long))rtl8812au_xmit_tasklet,
+		     rtl8812au_xmit_tasklet_cfi,
 		     (unsigned long)padapter);
 #endif
 #ifdef CONFIG_TX_EARLY_MODE
