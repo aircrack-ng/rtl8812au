@@ -991,6 +991,8 @@ u32 beamforming_get_report_frame(
 	/*@Memory comparison to see if CSI report is the same with previous one*/
 	TA = get_addr2_ptr(pframe);
 	beamform_entry = phydm_beamforming_get_bfee_entry_by_addr(dm, TA, &idx);
+	if (!beamform_entry)
+		return ret;
 	if (beamform_entry->beamform_entry_cap & BEAMFORMER_CAP_VHT_SU)
 		offset = 31; /*@24+(1+1+3)+2  MAC header+(Category+ActionCode+MIMOControlField)+SNR(nc=2)*/
 	else if (beamform_entry->beamform_entry_cap & BEAMFORMER_CAP_HT_EXPLICIT)
